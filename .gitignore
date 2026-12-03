@@ -1,0 +1,28 @@
+# Dependencias de Node.js (aplica en la raíz y dentro de backend/)
+node_modules/
+
+# Variables de entorno y credenciales
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs y archivos temporales
+logs/
+*.log
+npm-debug.log*
+
+# Carpetas de compilación o pruebas
+dist/
+build/
+coverage/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
