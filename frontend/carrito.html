@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DANSA - Carrito</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="encabezado py-3">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h1 class="h3 m-0">DANSA - Preventa</h1>
+            <nav class="d-flex gap-3">
+                <a href="index.html">Catálogo</a>
+                <a href="carrito.html" class="active">Carrito <span id="contador-carrito" class="badge text-bg-light">0</span></a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenedor-carrito" class="container py-4">
+        <!-- Aquí JS inyectará los productos del carrito -->
+    </main>
+
+    <script type="module" src="js/carrito.js"></script>
+</body>
+</html>

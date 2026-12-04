@@ -1,0 +1,52 @@
+/* Ajustes sobre Bootstrap 5.3. Cambiar los colores de DANSA aquí. */
+:root {
+    --dansa-primario: #1f3a5f;   /* provisional: reemplazar por el color de DANSA */
+    --dansa-acento: #f2a900;     /* provisional */
+}
+
+body {
+    min-height: 100vh;
+    background-color: #f7f8fa;
+}
+
+.encabezado {
+    background-color: var(--dansa-primario);
+    color: #fff;
+}
+
+.encabezado nav a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+}
+
+.encabezado nav a:hover,
+.encabezado nav a.active {
+    color: #fff;
+}
+
+.encabezado nav a.active {
+    border-bottom: 2px solid var(--dansa-acento);
+}
+
+.btn-dansa {
+    background-color: var(--dansa-primario);
+    border-color: var(--dansa-primario);
+    color: #fff;
+}
+
+.btn-dansa:hover,
+.btn-dansa:focus-visible {
+    background-color: #162b47;
+    border-color: #162b47;
+    color: #fff;
+}
+
+.producto-imagen {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
