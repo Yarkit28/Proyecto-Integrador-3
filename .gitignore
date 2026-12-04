@@ -16,6 +16,7 @@ npm-debug.log*
 dist/
 build/
 coverage/
+docs/
 
 # Archivos del sistema operativo
 .DS_Store
