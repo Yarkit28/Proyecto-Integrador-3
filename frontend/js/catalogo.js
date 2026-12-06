@@ -18,7 +18,7 @@ function crearTarjeta(producto) {
         : `<div class="producto-imagen">Sin imagen</div>`;
 
     return `
-        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        <div class="col-12 col-sm-6 col-md-4">
             <article class="card h-100">
                 ${imagen}
                 <div class="card-body d-flex flex-column">
@@ -38,7 +38,11 @@ function pintarProductos(productos, usandoPrueba) {
            </div>`
         : '';
 
-    contenedor.innerHTML = `${aviso}<div class="row g-3">${productos.map(crearTarjeta).join('')}</div>`;
+    contenedor.innerHTML = `
+        <h2 class="h4 mb-1">Productos en preventa</h2>
+        <p class="text-secondary mb-3">Elige tus productos y agrégalos al carrito.</p>
+        ${aviso}
+        <div class="row g-3">${productos.map(crearTarjeta).join('')}</div>`;
 
     contenedor.addEventListener('click', (evento) => {
         const boton = evento.target.closest('button[data-id]');

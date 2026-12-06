@@ -90,6 +90,7 @@ function pintarCarrito() {
 
     if (carrito.length === 0) {
         contenedor.innerHTML = `
+            <h2 class="h4 mb-3">Tu carrito</h2>
             <div class="alert alert-secondary">
                 Tu carrito está vacío. <a href="index.html">Ver el catálogo</a>
             </div>`;
@@ -98,8 +99,11 @@ function pintarCarrito() {
 
     const filas = carrito.map((p) => `
         <tr>
-            <td>${escaparHTML(p.nombre)}</td>
-            <td>${formatearPrecio(p.precio)}</td>
+            <td>
+                <div class="fw-semibold">${escaparHTML(p.nombre)}</div>
+                <div class="small text-secondary d-sm-none">${formatearPrecio(p.precio)} c/u</div>
+            </td>
+            <td class="d-none d-sm-table-cell">${formatearPrecio(p.precio)}</td>
             <td>
                 <div class="btn-group btn-group-sm" role="group" aria-label="Cantidad de ${escaparHTML(p.nombre)}">
                     <button class="btn btn-outline-secondary" data-accion="restar" data-id="${p.id}" aria-label="Quitar una unidad">−</button>
@@ -107,30 +111,52 @@ function pintarCarrito() {
                     <button class="btn btn-outline-secondary" data-accion="sumar" data-id="${p.id}" aria-label="Agregar una unidad">+</button>
                 </div>
             </td>
-            <td>${formatearPrecio(p.precio * p.cantidad)}</td>
+            <td class="text-nowrap">${formatearPrecio(p.precio * p.cantidad)}</td>
             <td class="text-end">
-                <button class="btn btn-sm btn-outline-danger" data-accion="eliminar" data-id="${p.id}">Quitar</button>
+                <button class="btn btn-sm btn-outline-danger" data-accion="eliminar" data-id="${p.id}" aria-label="Quitar ${escaparHTML(p.nombre)} del carrito">Quitar</button>
             </td>
         </tr>`).join('');
 
     contenedor.innerHTML = `
-        <div class="table-responsive">
-            <table class="table table-hover align-middle bg-white">
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th>Precio</th>
-                        <th>Cantidad</th>
-                        <th>Subtotal</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>${filas}</tbody>
-            </table>
-        </div>
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <button class="btn btn-outline-danger" data-accion="vaciar">Vaciar carrito</button>
-            <p class="h4 m-0">Total: ${formatearPrecio(totalPrecio())}</p>
+        <h2 class="h4 mb-3">Tu carrito</h2>
+        <div class="row g-4">
+            <div class="col-12 col-lg-8">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle bg-white mb-2">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="d-none d-sm-table-cell">Precio</th>
+                                <th>Cantidad</th>
+                                <th>Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>${filas}</tbody>
+                    </table>
+                </div>
+                <button class="btn btn-outline-danger btn-sm" data-accion="vaciar">Vaciar carrito</button>
+            </div>
+
+            <div class="col-12 col-lg-4">
+                <aside class="card">
+                    <div class="card-body">
+                        <h3 class="h5 card-title">Resumen del pedido</h3>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-secondary">Productos</span>
+                            <span>${totalProductos()}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between h4 mb-3">
+                            <span>Total</span>
+                            <span>${formatearPrecio(totalPrecio())}</span>
+                        </div>
+                        <!-- La acción de confirmar se conecta en la siguiente tarjeta -->
+                        <button id="btn-confirmar" class="btn btn-dansa btn-lg w-100">Confirmar Pedido</button>
+                        <a href="index.html" class="btn btn-link w-100 mt-2">Seguir comprando</a>
+                    </div>
+                </aside>
+            </div>
         </div>`;
 }
 
