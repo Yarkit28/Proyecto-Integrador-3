@@ -56,10 +56,74 @@ export async function obtenerProductoPorId(id) {
        p.actualizado_en
      FROM productos p
      INNER JOIN categorias c ON p.categoria_id = c.id
-     WHERE p.id = ? AND p.activo = 1
+     WHERE p.id = ?
      LIMIT 1`,
     [id]
   );
 
   return rows[0] || null;
+}
+
+export async function actualizarProductoPorId(id, campos) {
+  const columnas = [];
+  const valores = [];
+
+  const mapaColumnas = {
+    categoriaId: 'categoria_id',
+    sku: 'sku',
+    nombre: 'nombre',
+    descripcion: 'descripcion',
+    precio: 'precio',
+    stockPreventa: 'stock_preventa',
+    imagenUrl: 'imagen_url',
+    activo: 'activo'
+  };
+
+  for (const [clave, valor] of Object.entries(campos)) {
+    const columnaSql = mapaColumnas[clave];
+    if (columnaSql && valor !== undefined) {
+      columnas.push(`${columnaSql} = ?`);
+      valores.push(valor);
+    }
+  }
+
+  if (columnas.length === 0) {
+    return null;
+  }
+
+  valores.push(id);
+
+  const [resultado] = await pool.query(
+    `UPDATE productos
+     SET ${columnas.join(', ')}
+     WHERE id = ?`,
+    valores
+  );
+
+  if (resultado.affectedRows === 0) {
+    return null;
+  }
+
+  return obtenerProductoPorId(id);
+}
+
+export async function desactivarProductoPorId(id) {
+  const [resultado] = await pool.query(
+    `UPDATE productos
+     SET activo = 0
+     WHERE id = ?`,
+    [id]
+  );
+
+  return resultado.affectedRows > 0;
+}
+
+export async function eliminarProductoFisicoPorId(id) {
+  const [resultado] = await pool.query(
+    `DELETE FROM productos
+     WHERE id = ?`,
+    [id]
+  );
+
+  return resultado.affectedRows > 0;
 }
