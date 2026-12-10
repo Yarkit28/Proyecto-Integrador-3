@@ -28,17 +28,15 @@ body {
     border-bottom: 2px solid var(--dansa-acento);
 }
 
-.btn-dansa {
-    background-color: var(--dansa-primario);
-    border-color: var(--dansa-primario);
-    color: #fff;
-}
-
-.btn-dansa:hover,
-.btn-dansa:focus-visible {
-    background-color: #162b47;
-    border-color: #162b47;
-    color: #fff;
+.btn-primary {
+    --bs-btn-bg: var(--dansa-primario);
+    --bs-btn-border-color: var(--dansa-primario);
+    --bs-btn-hover-bg: #162b47;
+    --bs-btn-hover-border-color: #162b47;
+    --bs-btn-active-bg: #12233a;
+    --bs-btn-active-border-color: #12233a;
+    --bs-btn-disabled-bg: var(--dansa-primario);
+    --bs-btn-disabled-border-color: var(--dansa-primario);
 }
 
 .producto-imagen {

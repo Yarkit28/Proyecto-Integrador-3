@@ -6,10 +6,10 @@ const contenedor = document.getElementById('contenedor-productos');
 
 // Se usan solo mientras el backend no tenga la ruta /api/productos.
 const PRODUCTOS_PRUEBA = [
-    { id: 1, nombre: 'Producto de prueba 1', descripcion: 'Descripción breve del producto.', precio: 150 },
-    { id: 2, nombre: 'Producto de prueba 2', descripcion: 'Descripción breve del producto.', precio: 275.5 },
-    { id: 3, nombre: 'Producto de prueba 3', descripcion: 'Descripción breve del producto.', precio: 320 },
-    { id: 4, nombre: 'Producto de prueba 4', descripcion: 'Descripción breve del producto.', precio: 480 }
+    { id: 1, nombre: 'Caja de Leche', descripcion: 'Leche entera UHT, caja con 12 piezas de 1 L.', precio: 210 },
+    { id: 2, nombre: 'Saco de Harina', descripcion: 'Harina de trigo, saco de 25 kg.', precio: 480 },
+    { id: 3, nombre: 'Aceite Vegetal', descripcion: 'Aceite vegetal comestible, garrafa de 20 L.', precio: 650 },
+    { id: 4, nombre: 'Bulto de Azúcar', descripcion: 'Azúcar estándar, bulto de 25 kg.', precio: 560 }
 ];
 
 function crearTarjeta(producto) {
@@ -18,14 +18,14 @@ function crearTarjeta(producto) {
         : `<div class="producto-imagen">Sin imagen</div>`;
 
     return `
-        <div class="col-12 col-sm-6 col-md-4">
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
             <article class="card h-100">
                 ${imagen}
                 <div class="card-body d-flex flex-column">
                     <h2 class="h5 card-title">${escaparHTML(producto.nombre)}</h2>
                     <p class="card-text text-secondary">${escaparHTML(producto.descripcion)}</p>
                     <p class="h5 mt-auto">${formatearPrecio(producto.precio)}</p>
-                    <button class="btn btn-dansa mt-2" data-id="${escaparHTML(String(producto.id))}">Agregar al carrito</button>
+                    <button class="btn btn-primary mt-2" data-id="${escaparHTML(String(producto.id))}">Agregar al carrito</button>
                 </div>
             </article>
         </div>`;

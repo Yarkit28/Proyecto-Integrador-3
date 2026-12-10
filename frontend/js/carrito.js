@@ -151,8 +151,8 @@ function pintarCarrito() {
                             <span>Total</span>
                             <span>${formatearPrecio(totalPrecio())}</span>
                         </div>
-                        <!-- La acción de confirmar se conecta en la siguiente tarjeta -->
-                        <button id="btn-confirmar" class="btn btn-dansa btn-lg w-100">Confirmar Pedido</button>
+                        <!-- Por ahora solo navega a pedido.html; el envío del pedido se conecta después -->
+                        <a id="btn-confirmar" href="pedido.html" class="btn btn-primary btn-lg w-100">Confirmar Pedido</a>
                         <a href="index.html" class="btn btn-link w-100 mt-2">Seguir comprando</a>
                     </div>
                 </aside>
