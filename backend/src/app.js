@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import productosRoutes from './routes/productos.routes.js';
 
 const app = express();
 
@@ -12,5 +13,7 @@ app.get('/api/health', (req, res) => {
     mensaje: 'API de DANSA funcionando correctamente'
   });
 });
+
+app.use('/api/productos', productosRoutes);
 
 export default app;

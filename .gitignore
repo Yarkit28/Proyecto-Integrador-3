@@ -27,3 +27,7 @@ Desktop.ini
 .vscode/
 .idea/
 *.swp
+
+# Pruebas y administrativos
+postman/
+.postman/
