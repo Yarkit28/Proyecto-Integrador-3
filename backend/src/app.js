@@ -3,6 +3,7 @@ import cors from 'cors';
 import productosRoutes from './routes/productos.routes.js';
 import categoriasRoutes from './routes/categorias.routes.js';
 import pedidosRoutes from './routes/pedidos.routes.js';
+import { notFoundHandler, errorHandler } from './middleware/error.middleware.js';
 
 const app = express();
 
@@ -19,5 +20,8 @@ app.get('/api/health', (req, res) => {
 app.use('/api/productos', productosRoutes);
 app.use('/api/categorias', categoriasRoutes);
 app.use('/api/pedidos', pedidosRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
