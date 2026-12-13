@@ -64,6 +64,46 @@ export async function obtenerProductoPorId(id) {
   return rows[0] || null;
 }
 
+export async function crearProducto({
+  categoriaId,
+  sku,
+  nombre,
+  descripcion = null,
+  precio,
+  stockPreventa = 0,
+  imagenUrl = null
+}) {
+  const [categorias] = await pool.query(
+    `SELECT id, activa
+     FROM categorias
+     WHERE id = ?
+     LIMIT 1`,
+    [categoriaId]
+  );
+
+  if (categorias.length === 0 || !categorias[0].activa) {
+    const error = new Error('La categoría indicada no existe o no está activa');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const [resultado] = await pool.query(
+    `INSERT INTO productos (
+       categoria_id,
+       sku,
+       nombre,
+       descripcion,
+       precio,
+       stock_preventa,
+       imagen_url
+     )
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [categoriaId, sku, nombre, descripcion, precio, stockPreventa, imagenUrl]
+  );
+
+  return obtenerProductoPorId(resultado.insertId);
+}
+
 export async function actualizarProductoPorId(id, campos) {
   const columnas = [];
   const valores = [];

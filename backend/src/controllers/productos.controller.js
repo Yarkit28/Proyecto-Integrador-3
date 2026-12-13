@@ -1,9 +1,9 @@
 import {
   obtenerProductosActivos,
   obtenerProductoPorId,
+  crearProducto,
   actualizarProductoPorId,
-  desactivarProductoPorId,
-  eliminarProductoFisicoPorId
+  desactivarProductoPorId
 } from '../models/productos.model.js';
 
 function validarIdEntero(valor) {
@@ -84,6 +84,114 @@ export async function obtenerProducto(req, res) {
   }
 }
 
+export async function registrarProducto(req, res) {
+  try {
+    const {
+      categoria_id,
+      sku,
+      nombre,
+      descripcion,
+      precio,
+      stock_preventa,
+      imagen_url
+    } = req.body ?? {};
+
+    const categoriaId = validarIdEntero(categoria_id);
+    if (!categoriaId) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El campo categoria_id es obligatorio y debe ser un entero positivo'
+      });
+    }
+
+    if (typeof sku !== 'string' || sku.trim() === '') {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El campo sku es obligatorio y debe ser un texto no vacío'
+      });
+    }
+
+    if (typeof nombre !== 'string' || nombre.trim() === '') {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El campo nombre es obligatorio y debe ser un texto no vacío'
+      });
+    }
+
+    const precioNumero = Number(precio);
+    if (precio === undefined || !Number.isFinite(precioNumero) || precioNumero < 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El campo precio es obligatorio y debe ser un número mayor o igual a 0'
+      });
+    }
+
+    let stockNumero = 0;
+    if (stock_preventa !== undefined) {
+      stockNumero = Number(stock_preventa);
+      if (!Number.isInteger(stockNumero) || stockNumero < 0) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'El campo stock_preventa debe ser un entero mayor o igual a 0'
+        });
+      }
+    }
+
+    const descripcionLimpia =
+      typeof descripcion === 'string' && descripcion.trim() !== ''
+        ? descripcion.trim()
+        : null;
+
+    const imagenLimpia =
+      typeof imagen_url === 'string' && imagen_url.trim() !== ''
+        ? imagen_url.trim().slice(0, 255)
+        : null;
+
+    const productoCreado = await crearProducto({
+      categoriaId,
+      sku: sku.trim().slice(0, 50),
+      nombre: nombre.trim().slice(0, 150),
+      descripcion: descripcionLimpia,
+      precio: Number(precioNumero.toFixed(2)),
+      stockPreventa: stockNumero,
+      imagenUrl: imagenLimpia
+    });
+
+    return res.status(201).json({
+      ok: true,
+      mensaje: 'Producto registrado correctamente',
+      data: productoCreado
+    });
+  } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({
+        ok: false,
+        mensaje: error.message
+      });
+    }
+
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({
+        ok: false,
+        mensaje: 'Ya existe un producto con ese SKU'
+      });
+    }
+
+    if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'La categoría indicada no existe'
+      });
+    }
+
+    console.error('Error al crear producto:', error.message);
+    return res.status(500).json({
+      ok: false,
+      mensaje: 'Error interno al crear el producto'
+    });
+  }
+}
+
 export async function actualizarProducto(req, res) {
   try {
     const id = validarIdEntero(req.params.id);
@@ -115,7 +223,7 @@ export async function actualizarProducto(req, res) {
           mensaje: 'sku debe ser un texto no vacío'
         });
       }
-      campos.sku = body.sku.trim();
+      campos.sku = body.sku.trim().slice(0, 50);
     }
 
     if (body.nombre !== undefined) {
@@ -125,7 +233,7 @@ export async function actualizarProducto(req, res) {
           mensaje: 'nombre debe ser un texto no vacío'
         });
       }
-      campos.nombre = body.nombre.trim();
+      campos.nombre = body.nombre.trim().slice(0, 150);
     }
 
     if (body.descripcion !== undefined) {
@@ -157,7 +265,7 @@ export async function actualizarProducto(req, res) {
 
     if (body.imagen_url !== undefined) {
       campos.imagenUrl =
-        body.imagen_url === null ? null : String(body.imagen_url).trim();
+        body.imagen_url === null ? null : String(body.imagen_url).trim().slice(0, 255);
     }
 
     if (body.activo !== undefined) {
@@ -193,18 +301,27 @@ export async function actualizarProducto(req, res) {
       data: productoActualizado
     });
   } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({
+        ok: false,
+        mensaje: error.message
+      });
+    }
+
     if (error.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({
         ok: false,
         mensaje: 'Ya existe un producto con ese SKU'
       });
     }
+
     if (error.code === 'ER_NO_REFERENCED_ROW_2') {
       return res.status(400).json({
         ok: false,
         mensaje: 'La categoría indicada no existe'
       });
     }
+
     console.error('Error al actualizar producto:', error.message);
     return res.status(500).json({
       ok: false,
