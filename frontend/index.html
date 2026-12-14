@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -18,8 +19,25 @@
         </div>
     </header>
 
-    <main id="contenedor-productos" class="container py-4">
+    <main class="container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+            <div>
+                <h2 class="h4 mb-1">Productos en preventa</h2>
+                <p class="text-secondary mb-0">Elige tus productos y agrégalos al carrito.</p>
+            </div>
+            <div>
+                <label for="filtro-categoria" class="form-label mb-1">Categoría</label>
+                <select id="filtro-categoria" class="form-select" disabled>
+                    <option value="todas" selected>Todas las categorías</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Aquí JS muestra "Cargando...", errores o mensajes de "sin productos" -->
+        <div id="estado-catalogo"></div>
+
         <!-- Aquí JS inyectará las tarjetas de los productos -->
+        <div id="contenedor-productos" class="row g-3"></div>
     </main>
 
     <script type="module" src="js/catalogo.js"></script>
