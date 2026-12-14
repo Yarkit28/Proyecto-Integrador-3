@@ -6,14 +6,16 @@ import {
   actualizarProducto,
   eliminarProducto
 } from '../controllers/productos.controller.js';
+import { verificarToken, autorizarRoles } from '../middleware/auth.middleware.js';
 
 const router = Router();
 
 router.get('/', listarProductos);
 router.get('/:id', obtenerProducto);
-router.post('/', registrarProducto);
-router.patch('/:id', actualizarProducto);
-router.put('/:id', actualizarProducto);
-router.delete('/:id', eliminarProducto);
+
+router.post('/', verificarToken, autorizarRoles('admin'), registrarProducto);
+router.patch('/:id', verificarToken, autorizarRoles('admin'), actualizarProducto);
+router.put('/:id', verificarToken, autorizarRoles('admin'), actualizarProducto);
+router.delete('/:id', verificarToken, autorizarRoles('admin'), eliminarProducto);
 
 export default router;

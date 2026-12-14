@@ -5,6 +5,7 @@ import categoriasRoutes from './routes/categorias.routes.js';
 import pedidosRoutes from './routes/pedidos.routes.js';
 import { notFoundHandler, errorHandler } from './middleware/error.middleware.js';
 import clientesRoutes from './routes/clientes.routes.js';
+import authRoutes from './routes/auth.routes.js';
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use('/api/productos', productosRoutes);
 app.use('/api/categorias', categoriasRoutes);
 app.use('/api/pedidos', pedidosRoutes);
 app.use('/api/clientes', clientesRoutes);
+app.use('/api/auth', authRoutes)
 
 app.use(notFoundHandler);
 app.use(errorHandler);
