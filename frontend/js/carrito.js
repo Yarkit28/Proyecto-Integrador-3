@@ -1,3 +1,6 @@
+import { crearPedido, obtenerSesion } from './api.js';
+import './sesion.js';
+
 // Lógica del carrito. Guarda los productos en localStorage (formato JSON).
 // Estas funciones también las usa catalogo.js; la pantalla solo se pinta
 // cuando existe #contenedor-carrito (es decir, en carrito.html).
@@ -151,8 +154,8 @@ function pintarCarrito() {
                             <span>Total</span>
                             <span>${formatearPrecio(totalPrecio())}</span>
                         </div>
-                        <!-- Por ahora solo navega a pedido.html; el envío del pedido se conecta después -->
-                        <a id="btn-confirmar" href="pedido.html" class="btn btn-primary btn-lg w-100">Confirmar Pedido</a>
+                                                <button id="btn-confirmar" type="button" class="btn btn-primary btn-lg w-100" data-accion="confirmar">Confirmar Pedido</button>
+                        <div id="error-pedido" class="mt-3"></div>
                         <a href="index.html" class="btn btn-link w-100 mt-2">Seguir comprando</a>
                     </div>
                 </aside>
@@ -160,9 +163,51 @@ function pintarCarrito() {
         </div>`;
 }
 
+async function confirmarPedido(boton) {
+    const zonaError = document.getElementById('error-pedido');
+    zonaError.innerHTML = '';
+
+    // Sin sesión no se puede pedir: se manda a login y el carrito se conserva
+    if (!obtenerSesion()) {
+        window.location.href = 'login.html?volver=carrito.html';
+        return;
+    }
+
+    boton.disabled = true;
+    boton.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Enviando pedido...';
+
+    try {
+        const pedido = await crearPedido(obtenerCarrito());
+        vaciarCarrito(); // solo se vacía cuando el servidor confirmó el pedido
+        window.location.href = `pedido.html?folio=${encodeURIComponent(pedido.folio)}`;
+    } catch (error) {
+        console.error(error);
+
+        // Token vencido o inválido: api.js ya descartó la sesión
+        if (error.status === 401) {
+            window.location.href = 'login.html?volver=carrito.html&expirada=1';
+            return;
+        }
+
+        // Si el backend respondió (error.status) su mensaje es útil: "Stock insuficiente…", etc.
+        const mensaje = error.status
+            ? error.message
+            : 'No se pudo enviar el pedido. Revisa tu conexión e intenta de nuevo.';
+        zonaError.innerHTML = `<div class="alert alert-danger mb-0" role="alert">${escaparHTML(mensaje)}</div>`;
+
+        boton.disabled = false;
+        boton.textContent = 'Confirmar Pedido';
+    }
+}
+
 function manejarClick(evento) {
     const boton = evento.target.closest('[data-accion]');
     if (!boton) return;
+
+    if (boton.dataset.accion === 'confirmar') {
+        confirmarPedido(boton);
+        return;
+    }
 
     // El id puede ser número o texto, según lo que devuelva el backend.
     const id = obtenerCarrito().find((p) => String(p.id) === boton.dataset.id)?.id;
