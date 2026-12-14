@@ -1,6 +1,6 @@
 // Cambiar esta URL cuando el backend esté desplegado en Render
 // (por ejemplo: 'https://tu-servicio.onrender.com/api')
-const API_URL = 'http://localhost:3000/api';
+const API_URL = 'https://proyecto-integrador-3-jslr.onrender.com/api';
 
 // true = no llama al backend y usa los datos de prueba de este archivo.
 const USAR_DATOS_PRUEBA = false;
