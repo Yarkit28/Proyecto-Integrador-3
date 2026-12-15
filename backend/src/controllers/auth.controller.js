@@ -7,8 +7,10 @@ function esCorreoValido(correo) {
 }
 
 export async function registrarUsuario(req, res) {
+  const conexion = await pool.getConnection();
+
   try {
-    const { nombre, correo, password } = req.body ?? {};
+    const { nombre, correo, password, telefono, direccion } = req.body ?? {};
 
     if (typeof nombre !== 'string' || nombre.trim() === '') {
       return res.status(400).json({
@@ -31,30 +33,55 @@ export async function registrarUsuario(req, res) {
       });
     }
 
+    const nombreLimpio = nombre.trim().slice(0, 120);
     const correoLimpio = correo.trim().toLowerCase().slice(0, 150);
+    const telefonoLimpio =
+      typeof telefono === 'string' && telefono.trim() !== ''
+        ? telefono.trim().slice(0, 25)
+        : null;
+    const direccionLimpia =
+      typeof direccion === 'string' && direccion.trim() !== ''
+        ? direccion.trim().slice(0, 255)
+        : null;
+
     const passwordHash = await bcrypt.hash(password, 10);
 
-    const [resultado] = await pool.query(
-      `INSERT INTO usuarios (nombre, correo, password_hash, rol)
-       VALUES (?, ?, ?, 'cliente')`,
-      [nombre.trim().slice(0, 120), correoLimpio, passwordHash]
+    await conexion.beginTransaction();
+
+    const [clienteRes] = await conexion.query(
+      `INSERT INTO clientes (nombre, correo, telefono, direccion)
+       VALUES (?, ?, ?, ?)`,
+      [nombreLimpio, correoLimpio, telefonoLimpio, direccionLimpia]
     );
+
+    const clienteId = clienteRes.insertId;
+
+    const [usuarioRes] = await conexion.query(
+      `INSERT INTO usuarios (nombre, correo, password_hash, rol, cliente_id)
+       VALUES (?, ?, ?, 'cliente', ?)`,
+      [nombreLimpio, correoLimpio, passwordHash, clienteId]
+    );
+
+    await conexion.commit();
 
     return res.status(201).json({
       ok: true,
       mensaje: 'Usuario registrado correctamente',
       data: {
-        id: resultado.insertId,
-        nombre: nombre.trim().slice(0, 120),
+        id: usuarioRes.insertId,
+        nombre: nombreLimpio,
         correo: correoLimpio,
-        rol: 'cliente'
+        rol: 'cliente',
+        cliente_id: clienteId
       }
     });
   } catch (error) {
+    await conexion.rollback();
+
     if (error.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({
         ok: false,
-        mensaje: 'Ya existe un usuario con ese correo'
+        mensaje: 'Ya existe un registro con ese correo'
       });
     }
 
@@ -63,6 +90,8 @@ export async function registrarUsuario(req, res) {
       ok: false,
       mensaje: 'Error interno al registrar el usuario'
     });
+  } finally {
+    conexion.release();
   }
 }
 

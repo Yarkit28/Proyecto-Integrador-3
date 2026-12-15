@@ -10,7 +10,7 @@ import { verificarToken, autorizarRoles } from '../middleware/auth.middleware.js
 const router = Router();
 
 router.post('/', verificarToken, autorizarRoles('admin', 'cliente'), registrarPedido);
-router.get('/', verificarToken, autorizarRoles('admin'), listarPedidos);
+router.get('/', verificarToken, autorizarRoles('admin', 'cliente'), listarPedidos);
 router.get('/:id', verificarToken, autorizarRoles('admin', 'cliente'), obtenerPedido);
 router.patch('/:id/estado', verificarToken, autorizarRoles('admin'), cambiarEstadoPedido);
 

@@ -21,13 +21,25 @@ function validarIdEntero(valor) {
 export async function registrarPedido(req, res) {
   try {
     const { cliente_id, notas, items } = req.body ?? {};
+    const rol = req.usuario?.rol;
 
-    const clienteId = validarIdEntero(cliente_id);
-    if (!clienteId) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: 'El campo cliente_id es obligatorio y debe ser un entero positivo'
-      });
+    let clienteId;
+    if (rol === 'cliente') {
+      clienteId = validarIdEntero(req.usuario?.cliente_id);
+      if (!clienteId) {
+        return res.status(403).json({
+          ok: false,
+          mensaje: 'Tu usuario no tiene un perfil de cliente asociado'
+        });
+      }
+    } else {
+      clienteId = validarIdEntero(cliente_id ?? req.usuario?.cliente_id);
+      if (!clienteId) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'El campo cliente_id es obligatorio y debe ser un entero positivo'
+        });
+      }
     }
 
     if (!Array.isArray(items) || items.length === 0) {
@@ -106,7 +118,16 @@ export async function listarPedidos(req, res) {
       filtros.estado = estado;
     }
 
-    if (cliente_id !== undefined && cliente_id !== '') {
+    if (req.usuario?.rol === 'cliente') {
+      const clienteIdToken = validarIdEntero(req.usuario?.cliente_id);
+      if (!clienteIdToken) {
+        return res.status(403).json({
+          ok: false,
+          mensaje: 'Tu usuario no tiene un perfil de cliente asociado'
+        });
+      }
+      filtros.clienteId = clienteIdToken;
+    } else if (cliente_id !== undefined && cliente_id !== '') {
       const clienteId = validarIdEntero(cliente_id);
       if (!clienteId) {
         return res.status(400).json({
@@ -149,6 +170,16 @@ export async function obtenerPedido(req, res) {
         ok: false,
         mensaje: 'Pedido no encontrado'
       });
+    }
+
+    if (req.usuario?.rol === 'cliente') {
+      const clienteIdToken = validarIdEntero(req.usuario?.cliente_id);
+      if (!clienteIdToken || Number(pedido.cliente_id) !== clienteIdToken) {
+        return res.status(403).json({
+          ok: false,
+          mensaje: 'No tienes permiso para consultar este pedido'
+        });
+      }
     }
 
     return res.status(200).json({
